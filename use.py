@@ -46,6 +46,6 @@ while True:
     time.sleep(15)
 """
 
-send_data(670)
+send_data(400)
 
 read_data()

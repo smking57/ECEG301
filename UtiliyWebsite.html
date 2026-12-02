@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Utility Dashboard</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f4f8;
+      color: #2d3748;
+    }
+
+    header {
+      background: #1a365d;
+      color: white;
+      padding: 16px 28px;
+    }
+
+    header h1 { font-size: 1.2rem; }
+    header p  { font-size: 0.85rem; opacity: 0.75; margin-top: 3px; }
+
+    /* ── Tabs ── */
+    .tabs {
+      display: flex;
+      gap: 4px;
+      padding: 20px 28px 0;
+      border-bottom: 2px solid #cbd5e0;
+      background: white;
+    }
+
+    .tab-btn {
+      padding: 10px 22px;
+      border: none;
+      background: none;
+      font-size: 0.93rem;
+      font-weight: 600;
+      color: #718096;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -2px;
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    .tab-btn:hover { color: #2b6cb0; }
+
+    .tab-btn.active {
+      color: #1a365d;
+      border-bottom-color: #2b6cb0;
+    }
+
+    /* ── Tab Panels ── */
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    main {
+      max-width: 900px;
+      margin: 32px auto;
+      padding: 0 20px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      padding: 28px;
+    }
+
+    .card h2 {
+      font-size: 1.05rem;
+      color: #1a365d;
+      margin-bottom: 18px;
+    }
+
+    /* ── Sensor panel ── */
+    .data-table {
+      width: 100%;
+      margin-top: 20px;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    .data-table th {
+      background: #1a365d;
+      color: white;
+      text-align: left;
+      padding: 10px 14px;
+      font-weight: 600;
+    }
+
+    .data-table td {
+      padding: 9px 14px;
+      border-bottom: 1px solid #e2e8f0;
+      color: #2d3748;
+    }
+
+    .data-table tr:last-child td { border-bottom: none; }
+
+    .data-table tr:nth-child(even) td { background: #f7fafc; }
+
+    .data-note {
+      font-size: 0.8rem;
+      color: #a0aec0;
+      margin-top: 10px;
+    }
+
+    /* ── Submissions panel ── */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .toolbar span {
+      font-size: 0.85rem;
+      color: #718096;
+    }
+
+    .btn-clear {
+      padding: 7px 16px;
+      background: #e53e3e;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-clear:hover { background: #c53030; }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: #a0aec0;
+      font-size: 0.92rem;
+    }
+
+    /* ── Report cards ── */
+    .report-list { display: flex; flex-direction: column; gap: 14px; }
+
+    .report-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 16px 18px;
+      background: #f7fafc;
+    }
+
+    .report-card .report-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .report-card .report-header strong {
+      font-size: 0.95rem;
+      color: #2d3748;
+    }
+
+    .report-card .report-header .meta {
+      font-size: 0.8rem;
+      color: #a0aec0;
+    }
+
+    .badge {
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .badge.pending  { background: #fefcbf; color: #744210; }
+    .badge.reviewed { background: #c6f6d5; color: #276749; }
+
+    .report-body { font-size: 0.88rem; color: #4a5568; line-height: 1.6; }
+    .report-body .field { margin-bottom: 4px; }
+    .report-body .field span { font-weight: 600; color: #2d3748; }
+
+    .report-actions { margin-top: 12px; display: flex; gap: 8px; }
+
+    .btn-review {
+      padding: 6px 14px;
+      background: #2b6cb0;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-review:hover { background: #2c5282; }
+
+    .btn-delete {
+      padding: 6px 14px;
+      background: none;
+      border: 1px solid #fc8181;
+      color: #e53e3e;
+      border-radius: 5px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-delete:hover { background: #fff5f5; }
+
+    /* ── Status editor ── */
+    .status-preview {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 24px;
+    }
+
+    .status-preview.normal      { background: #c6f6d5; color: #276749; border: 1px solid #68d391; }
+    .status-preview.maintenance { background: #fefcbf; color: #744210; border: 1px solid #f6e05e; }
+    .status-preview.outage      { background: #fed7d7; color: #9b2c2c; border: 1px solid #fc8181; }
+
+    .status-form .form-group { margin-bottom: 16px; }
+
+    .status-form label {
+      display: block;
+      font-size: 0.87rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #4a5568;
+    }
+
+    .status-form select,
+    .status-form textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid #cbd5e0;
+      border-radius: 5px;
+      font-size: 0.93rem;
+      background: #f7fafc;
+      color: #2d3748;
+    }
+
+    .status-form select:focus,
+    .status-form textarea:focus {
+      outline: none;
+      border-color: #3182ce;
+      background: white;
+    }
+
+    .status-form textarea { resize: vertical; min-height: 80px; }
+
+    .btn-publish {
+      padding: 10px 26px;
+      background: #2b6cb0;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      font-size: 0.93rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-publish:hover { background: #2c5282; }
+
+    .status-saved {
+      display: none;
+      margin-top: 14px;
+      padding: 10px 14px;
+      background: #c6f6d5;
+      border: 1px solid #68d391;
+      color: #276749;
+      border-radius: 5px;
+      font-size: 0.88rem;
+    }
+
+    footer {
+      text-align: center;
+      padding: 24px;
+      font-size: 0.78rem;
+      color: #a0aec0;
+      margin-top: 36px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Water Flow Rate Sensor — Utility Dashboard</h1>
+    <p>Operations and monitoring portal</p>
+  </header>
+
+  <!-- Tab buttons -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('sensor', this)">Sensor Data</button>
+    <button class="tab-btn"       onclick="switchTab('submissions', this)">User Submissions</button>
+    <button class="tab-btn"       onclick="switchTab('status', this)">Service Status</button>
+  </div>
+
+  <main>
+
+    <!-- Tab 1: Sensor Data -->
+    <div id="tab-sensor" class="tab-panel active">
+      <div class="card">
+        <h2>Real-Time Monitoring</h2>
+        <iframe
+          width="450" height="260"
+          style="border: 1px solid #cccccc;"
+          src="https://thingspeak.com/channels/3573951/charts/1?bgcolor=%23ffffff&color=%23d62020&dynamic=true&results=60&type=line&update=15">
+        </iframe>
+        <div id="csv-output"></div>
+        <p class="data-note" id="csv-note"></p>
+      </div>
+    </div>
+
+    <!-- Tab 2: User Submissions -->
+    <div id="tab-submissions" class="tab-panel">
+      <div class="card">
+        <h2>User Submissions</h2>
+
+        <div class="toolbar">
+          <span id="submissionCount"></span>
+          <button class="btn-clear" onclick="clearAll()">Clear All</button>
+        </div>
+
+        <div id="reportList"></div>
+
+      </div>
+    </div>
+
+    <!-- Tab 3: Service Status -->
+    <div id="tab-status" class="tab-panel">
+      <div class="card">
+        <h2>Service Status</h2>
+
+        <div id="statusPreview" class="status-preview normal">
+          <span id="statusPreviewText">All systems normal</span>
+        </div>
+
+        <form class="status-form" id="statusForm">
+          <div class="form-group">
+            <label for="statusType">Status Type</label>
+            <select id="statusType">
+              <option value="normal">Normal — All systems operating</option>
+              <option value="maintenance">Maintenance — Scheduled work in progress</option>
+              <option value="outage">Outage — Service disruption</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="statusMessage">Message to Residents (optional)</label>
+            <textarea id="statusMessage" ></textarea>
+          </div>
+          <button type="submit" class="btn-publish">Publish Status</button>
+        </form>
+
+        <div class="status-saved" id="statusSaved">
+          Status published. Residents will see the update on the User Portal.
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+
+  <footer>
+    ECEG 301 &mdash; Pipe Flow Rate Sensor Dashboard
+  </footer>
+
+  <script>
+    // ── Service Status ──
+    const statusColors = { normal: 'normal', maintenance: 'maintenance', outage: 'outage' };
+    const statusDefaults = { normal: 'All systems normal', maintenance: 'Maintenance in progress', outage: 'Service disruption' };
+
+    function loadStatusEditor() {
+      const saved = JSON.parse(localStorage.getItem('serviceStatus') || '{"type":"normal","message":""}');
+      document.getElementById('statusType').value    = saved.type;
+      document.getElementById('statusMessage').value = saved.message || '';
+      updateStatusPreview(saved.type);
+    }
+
+    function updateStatusPreview(type) {
+      const preview = document.getElementById('statusPreview');
+      preview.className = 'status-preview ' + statusColors[type];
+      document.getElementById('statusPreviewText').textContent =
+        document.getElementById('statusMessage').value.trim() || statusDefaults[type];
+    }
+
+    document.getElementById('statusType').addEventListener('change', function () {
+      updateStatusPreview(this.value);
+    });
+
+    document.getElementById('statusMessage').addEventListener('input', function () {
+      updateStatusPreview(document.getElementById('statusType').value);
+    });
+
+    document.getElementById('statusForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const status = {
+        type:      document.getElementById('statusType').value,
+        message:   document.getElementById('statusMessage').value.trim(),
+        updatedAt: new Date().toLocaleString(),
+      };
+      // TODO: POST status to backend API
+      localStorage.setItem('serviceStatus', JSON.stringify(status));
+      document.getElementById('statusSaved').style.display = 'block';
+      setTimeout(() => { document.getElementById('statusSaved').style.display = 'none'; }, 3000);
+    });
+
+    // ── Tab switching ──
+    function switchTab(name, btn) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      btn.classList.add('active');
+
+      if (name === 'submissions') renderReports();
+      if (name === 'status') loadStatusEditor();
+    }
+
+    // ── Load CSV ──
+    fetch('data.csv')
+      .then(r => r.text())
+      .then(text => {
+        const rows = text.trim().split('\n')
+          .map(line => line.trim())
+          .filter(line => line.length > 0)
+          .map(line => line.split(','));
+
+        // Keep only the last 20 rows
+        const recent = rows.slice(-20).reverse();
+        const total  = rows.length;
+
+        const table = document.createElement('table');
+        table.className = 'data-table';
+        table.innerHTML = `
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>Flow Rate</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${recent.map(cols => `
+              <tr>
+                <td>${cols[0] ? cols[0].replace('T', ' ').replace('Z', ' UTC') : '—'}</td>
+                <td>${cols[2] !== undefined ? cols[2] : '—'}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        `;
+
+        document.getElementById('csv-output').appendChild(table);
+        document.getElementById('csv-note').textContent =
+          `Showing ${recent.length} most recent of ${total} total reading${total !== 1 ? 's' : ''}.`;
+      })
+      .catch(() => {
+        document.getElementById('csv-output').textContent = 'Could not load data.csv.';
+      });
+
+    // ── Submissions ──
+    function getReports() {
+      return JSON.parse(localStorage.getItem('userReports') || '[]');
+    }
+
+    function saveReports(reports) {
+      localStorage.setItem('userReports', JSON.stringify(reports));
+    }
+
+    const issueLabels = {
+      low_pressure:  'Low water pressure',
+      no_water:      'No water',
+      discoloration: 'Discolored water',
+      leak:          'Suspected leak',
+      interruption:  'Service interruption',
+      meter:         'Meter / billing concern',
+      other:         'Other',
+    };
+
+    function renderReports() {
+      const reports = getReports();
+      const list    = document.getElementById('reportList');
+      const count   = document.getElementById('submissionCount');
+
+      count.textContent = reports.length === 0
+        ? 'No submissions yet.'
+        : `${reports.length} submission${reports.length !== 1 ? 's' : ''}`;
+
+      if (reports.length === 0) {
+        list.innerHTML = '<div class="empty-state">No user submissions to display.</div>';
+        return;
+      }
+
+      // Newest first
+      const sorted = [...reports].reverse();
+
+      list.innerHTML = '<div class="report-list">' +
+        sorted.map(r => `
+          <div class="report-card" id="report-${r.id}">
+            <div class="report-header">
+              <strong>${r.address}${r.city ? ', ' + r.city : ''}${r.state ? ', ' + r.state : ''}</strong>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <span class="badge ${r.status === 'Reviewed' ? 'reviewed' : 'pending'}">${r.status}</span>
+                <span class="meta">${r.submittedAt}</span>
+              </div>
+            </div>
+            <div class="report-body">
+              ${r.issueType ? `<div class="field"><span>Issue:</span> ${issueLabels[r.issueType] || r.issueType}</div>` : ''}
+              <div class="field"><span>Concerns:</span> ${r.concerns}</div>
+              ${r.contact ? `<div class="field"><span>Contact:</span> ${r.contact}</div>` : ''}
+              ${r.zip ? `<div class="field"><span>ZIP:</span> ${r.zip}</div>` : ''}
+            </div>
+            <div class="report-actions">
+              ${r.status !== 'Reviewed'
+                ? `<button class="btn-review" onclick="markReviewed(${r.id})">Mark as Reviewed</button>`
+                : ''}
+              <button class="btn-delete" onclick="deleteReport(${r.id})">Delete</button>
+            </div>
+          </div>
+        `).join('') +
+      '</div>';
+    }
+
+    function markReviewed(id) {
+      const reports = getReports().map(r => r.id === id ? { ...r, status: 'Reviewed' } : r);
+      saveReports(reports);
+      renderReports();
+    }
+
+    function deleteReport(id) {
+      saveReports(getReports().filter(r => r.id !== id));
+      renderReports();
+    }
+
+    function clearAll() {
+      if (confirm('Delete all submissions? This cannot be undone.')) {
+        localStorage.removeItem('userReports');
+        renderReports();
+      }
+    }
+  </script>
+
+</body>
+</html>
